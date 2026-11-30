@@ -38,14 +38,31 @@ $hasFrontend = $images -contains $frontendImage
 $hasPostgres = $images -contains $postgresImage
 
 $missing = (-not $hasBackend) -or (-not $hasFrontend) -or (-not $hasPostgres)
+$manifestPath = Join-Path $here "images.json"
+if (Test-Path $manifestPath) {
+    $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+    foreach ($expected in $manifest.images) {
+        if ($images -notcontains $expected.name) { $missing = $true; continue }
+        $actualId = (docker image inspect --format "{{.Id}}" $expected.name).Trim()
+        if ($actualId -ne $expected.id) { $missing = $true }
+    }
+    Write-Host "Kit revision: $($manifest.revision) / esquema V$($manifest.schema)"
+}
 if ($missing -and (Test-Path $tar)) {
-    Write-Host "Cargando imagenes desde betpulse-demo-images.tar..."
+    Write-Host "Instalando las imagenes de esta version desde betpulse-demo-images.tar..."
     docker load -i $tar
     if ($LASTEXITCODE -ne 0) {
         throw "No se pudieron cargar las imagenes."
     }
 } elseif ($missing) {
     throw "Faltan las imagenes y no se encontro betpulse-demo-images.tar en $here"
+}
+
+if (Test-Path $manifestPath) {
+    foreach ($expected in $manifest.images) {
+        $actualId = (docker image inspect --format "{{.Id}}" $expected.name).Trim()
+        if ($LASTEXITCODE -ne 0 -or $actualId -ne $expected.id) { throw "La imagen $($expected.name) no corresponde a este kit." }
+    }
 }
 
 if ($Port -gt 0) {

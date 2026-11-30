@@ -955,7 +955,7 @@ Cerrar por hora conservadora (mínimo horario observado) o estado distinto de NS
 
 ## ADR-048 — Consola administrativa operativa
 
-**Estado:** aceptada (2026-11-29), pulido solicitado por el autor; publicación remota sigue sin autorizar.
+**Estado:** aceptada (2026-11-29), pulido solicitado por el autor; publicación remota autorizada por el autor el 2026-11-29.
 
 **Decisión:** navegación administrativa común, resumen operativo, listas con filtros y paginación SQL, ficha de usuario de solo lectura con historial de apuestas y ledger, auditoría consultable y salud de fuentes. Mercados de todos los deportes; reutilizar acciones existentes con formularios explícitos, motivo y confirmación dentro de la app. No añadir permisos nuevos de modificación de usuarios/roles ni alterar el settlement. Incidencias permiten investigar y anular apuestas elegibles con las reglas existentes, sin inventar resultados. Páginas de solo lectura no consultan APIs externas. Listas nuevas separadas en /api/admin/console, protegidas por ADMIN, límites 25/100 y filtros parametrizados. No exponer hashes, claves ni sesiones. Datos reales, sin métricas de relleno.
 

@@ -112,3 +112,20 @@ Abrir `/dota-2`. Para el calendario gratuito, crear `backend/.env.local.properti
 El primer refresco empieza unos 15 segundos después del arranque; requiere internet. Calendario y resultados se guardan en PostgreSQL. Red: refresco horario, máximo 80 solicitudes/24 h y 5/min; páginas de resultados limitadas a 200 encuentros de los últimos siete días por ciclo. Los datos pueden retrasarse 15 minutos. El plan es no comercial con crédito visible `Data: SportStatsAPI`. Sin clave, la app sigue funcionando y el calendario nuevo queda no disponible; no hay fixtures inventados. Series sin historial suficiente se muestran sin cuotas. Los logos usan monograma hasta contar con un mapeo confirmado.
 
 Verificación: backend `mvnw.cmd verify`; frontend `npm run lint`, `npm test`, `npm run build`, `npm run e2e`. La prueba E2E de apuesta en serie real se omite si el entorno carece de encuentros apostables; las reglas financieras siempre se prueban con payloads capturados y Testcontainers.
+
+
+### Administración y Docker actualizados
+
+`/admin` muestra resumen, exposición y fuentes; `/admin/bets`, `/admin/markets`, `/admin/users`, `/admin/incidents`, `/admin/audit` y `/admin/streams` comparten navegación. Filtros y paginación en las listas principales, ficha de usuario y confirmaciones auditadas; admin local por defecto `admin@betpulse.local` / `Admin123!` (configurable antes de crear la base).
+
+Desde la raíz, construir y arrancar conservando la base existente:
+
+```powershell
+Copy-Item infra/demo.env.example infra/demo.env # solo la primera vez
+# Editar infra/demo.env: SPORTSTATS_API_KEY=tu_clave (opcional, no versionar)
+docker compose --env-file infra/demo.env -f infra/docker-compose.demo.yml up -d --build --wait
+```
+
+Abrir `http://localhost:3000`. Si el puerto está ocupado, definir `DEMO_PORT=3100` en ese archivo. Solo frontend se publica; backend y PostgreSQL son internos. Migraciones automáticas hasta V16. No usar `down -v` para actualizar: elimina los datos.
+
+Para transportar la app sin instalar Java/Node/PostgreSQL, ejecutar `.\scripts\demo-package.ps1`. Genera `dist/betpulse-demo-kit`, imágenes en tar y `images.json` con IDs de imagen y revisión de código. `start.ps1` instala la versión correcta incluso si ya existen imágenes antiguas con etiqueta `:demo`. El kit no necesita registro Docker; sí internet para los proveedores. Configura la clave solo en el `.env` local del kit. El tar grande no se versiona en GitHub.

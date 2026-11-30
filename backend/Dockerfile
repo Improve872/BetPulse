@@ -9,6 +9,8 @@ RUN mvn -B -DskipTests package
 
 FROM eclipse-temurin:21-jre-alpine AS runtime
 WORKDIR /app
+ARG VCS_REF=unknown
+LABEL org.opencontainers.image.revision=$VCS_REF
 
 RUN addgroup -S betpulse && adduser -S betpulse -G betpulse
 

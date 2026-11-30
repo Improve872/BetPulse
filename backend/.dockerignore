@@ -5,6 +5,3 @@ logs/
 .vscode/
 .env
 .env.*
-
-.env
-.env.*

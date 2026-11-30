@@ -24,6 +24,8 @@ services:
     image: ${BACKEND_IMAGE:-betpulse-backend:demo}
     build:
       context: ../backend
+      args:
+        VCS_REF: ${VCS_REF:-unknown}
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-betpulse}
       DB_USER: ${POSTGRES_USER:-betpulse}
@@ -59,6 +61,7 @@ services:
       context: ../frontend
       args:
         BACKEND_URL: http://backend:8081
+        VCS_REF: ${VCS_REF:-unknown}
     ports:
       - "${DEMO_PORT:-3000}:3000"
     environment:

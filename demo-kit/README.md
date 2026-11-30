@@ -8,7 +8,7 @@ GSI ni colector.
 - Windows 10/11 x64.
 - Docker Desktop instalado y **abierto** (WSL2 funcionando).
 - Internet para que OpenDota alimente el lobby y ESPN el calendario de fútbol
-  y NBA.
+  y NBA. SportStatsAPI Free alimenta Dota prepartida si configuras su clave.
 - Puerto `3000` libre (o usa `-Port 3100`).
 
 ## Primera vez
@@ -23,7 +23,7 @@ powershell -ExecutionPolicy Bypass -File .\start.ps1
 
 El script:
 
-- Carga `betpulse-demo-images.tar` si las imágenes no están instaladas.
+- Comprueba `images.json` e instala el tar si las imágenes faltan o pertenecen a una versión anterior.
 - Levanta PostgreSQL, backend y frontend.
 - Espera a que los tres estén saludables.
 - Abre `http://localhost:3000`.
@@ -50,18 +50,35 @@ se creó, el cambio no se aplica hasta hacer `reset.ps1`.
    cuotas y apuesta.
 7. NBA: `/nba` con ganador y total de puntos.
 8. Mis apuestas: pestañas Abiertas/Resueltas, filtros y panel de detalle.
-9. Admin: usuarios, acreditar saldo, mercados, streams.
-10. Anular una apuesta para ver el reembolso y la auditoría.
+9. Dota prepartida: `/dota-2`, BO y ganador de serie; requiere clave gratuita.
+10. Admin: dashboard, apuestas, mercados de todos los deportes, ficha de usuario, auditoría, incidencias y transmisiones.
+11. Anular una apuesta para ver el reembolso y la auditoría.
 
 ## Dota 2 en esta demo
 
-El kit **no incluye el colector ni GSI**: Dota 2 aparece solo si OpenDota tiene
-partidas profesionales en vivo en ese momento (`/api/live`). Si no hay, la
-portada muestra únicamente fútbol y NBA y no es un error.
+El kit incluye Dota prepartida en `/dota-2` y el catálogo en vivo de OpenDota.
+No incluye colector ni GSI. Para los próximos encuentros, añade tu clave gratuita
+solo al archivo local `.env`:
 
-Para una partida de Dota garantizada (tu propia partida o bots) usa el stack
-local con colector (`docs/demo.md`), que expone el backend en `8081` y permite
-inyectar GSI.
+```dotenv
+SPORTSTATS_API_KEY=tu_clave
+```
+
+Después ejecuta `start.ps1` de nuevo. El primer refresco se inicia unos 15 s
+tras arrancar backend. La caché y el presupuesto persisten en PostgreSQL:
+máximo local 80 consultas/24 h, 5/min; datos con hasta 15 min de demora.
+Sin clave, fútbol, NBA y Dota en vivo siguen disponibles. No se inventan partidos.
+Las series sin historial suficiente se muestran sin cuotas.
+
+Para GSI usa el stack de desarrollo con colector, como indica `docs/demo.md`.
+La clave no se incluye en las imágenes ni en el tar; no subas tu `.env` a GitHub.
+
+## Actualizar un kit anterior
+
+Copia los archivos nuevos, incluido `images.json` y el tar. `start.ps1` compara
+los IDs esperados con los instalados, carga la versión correcta y recrea los
+servicios sin borrar la base. Flyway aplica V1–V16 según corresponda. No hace
+falta `reset.ps1` para actualizar; ese comando borra los datos.
 
 ## Comandos
 
@@ -89,8 +106,7 @@ docker compose logs -f backend
 - **Puerto ocupado:** `.\start.ps1 -Port 3100`.
 - **No cargan imágenes:** verifica que `betpulse-demo-images.tar` esté junto al `docker-compose.yml`.
 - **Lobby vacío:** revisa internet; OpenDota es la fuente de partidas.
-- **Sin Dota en la portada:** no hay partidas en vivo en OpenDota en ese momento
-  (el kit no trae colector); fútbol y NBA siguen funcionando.
+- **Sin Dota:** comprueba `/dota-2` y la clave local para prepartida; el catálogo en vivo depende de OpenDota.
 - **`/sports` o `/nba` sin cuotas:** espera ~30 s tras arrancar; el backend consulta ESPN
   y publica los mercados en el primer ciclo. Si ESPN está caído, el calendario
   queda vacío o sin cuotas y Dota no se afecta.

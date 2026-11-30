@@ -21,7 +21,10 @@ if ($LASTEXITCODE -ne 0) {
     throw "Docker Desktop no esta corriendo."
 }
 
-Write-Host "Construyendo imagenes..."
+$revision = (git -C $root rev-parse HEAD).Trim()
+if ($LASTEXITCODE -ne 0) { throw "No se pudo identificar la revision del proyecto." }
+$env:VCS_REF = $revision
+Write-Host "Construyendo imagenes de $revision..."
 docker compose --env-file $envFile -f $compose build
 if ($LASTEXITCODE -ne 0) {
     throw "Fallo el build de las imagenes."
@@ -34,7 +37,12 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 if (Test-Path $stage) {
-    Remove-Item $stage -Recurse -Force
+    $expectedStage = [IO.Path]::GetFullPath((Join-Path $root "dist/betpulse-demo-kit"))
+    $resolvedStage = (Resolve-Path -LiteralPath $stage).Path
+    if ($resolvedStage -ne $expectedStage -or ((Get-Item -LiteralPath $stage).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+        throw "Ruta de empaquetado inesperada: $resolvedStage"
+    }
+    Remove-Item -LiteralPath $resolvedStage -Recurse -Force
 }
 New-Item -ItemType Directory -Path $stage -Force | Out-Null
 
@@ -46,6 +54,14 @@ docker save -o $tar betpulse-backend:demo betpulse-frontend:demo postgres:17-alp
 if ($LASTEXITCODE -ne 0) {
     throw "No se pudieron guardar las imagenes."
 }
+
+$imageManifest = foreach ($imageName in @("betpulse-backend:demo", "betpulse-frontend:demo", "postgres:17-alpine")) {
+    $imageId = (docker image inspect --format "{{.Id}}" $imageName).Trim()
+    if ($LASTEXITCODE -ne 0) { throw "No se pudo inspeccionar $imageName" }
+    [ordered]@{ name = $imageName; id = $imageId }
+}
+[ordered]@{ revision = $revision; schema = 16; images = @($imageManifest) } |
+    ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $stage "images.json") -Encoding utf8
 
 $sizeMb = [math]::Round((Get-Item $tar).Length / 1MB, 1)
 Write-Host ""

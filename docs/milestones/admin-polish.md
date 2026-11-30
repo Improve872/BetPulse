@@ -1,6 +1,6 @@
 # Pulido administrativo — ADR-048
 
-Solicitado por el autor como mejora de la app; no añade pagos ni nuevos deportes. La publicación de M3c y estos cambios sigue pendiente de autorización.
+Solicitado por el autor como mejora de la app; no añade pagos ni nuevos deportes. El autor autorizó publicar M3c y el pulido administrativo en GitHub el 2026-11-29.
 
 ## Entrega
 
