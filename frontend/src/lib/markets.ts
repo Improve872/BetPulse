@@ -101,6 +101,8 @@ export function marketTitleForType(
   t: Translate,
 ): string {
   switch (marketType) {
+    case "SERIES_WINNER":
+      return fallback;
     case "MATCH_WINNER":
       return t("market.title.MATCH_WINNER");
     case "TOTAL_KILLS":
@@ -138,6 +140,7 @@ export function betSelectionLabel(
   t: Translate,
 ): string {
   if (
+    bet.marketType === "SERIES_WINNER" ||
     bet.marketType === "MATCH_RESULT_1X2" ||
     bet.marketType === "TOTAL_GOALS" ||
     bet.marketType === "MATCH_RESULT_2WAY" ||
@@ -189,6 +192,7 @@ export function selectionLabelForType(
       return selectionKey === "OVER"
         ? t("market.overLine", { line: lineLabel })
         : t("market.underLine", { line: lineLabel });
+    case "SERIES_WINNER":
     case "MATCH_RESULT_2WAY":
       return selectionKey === "HOME"
         ? (teams?.home ?? t("sports.selection.home"))

@@ -24,6 +24,8 @@ services:
     image: ${BACKEND_IMAGE:-betpulse-backend:demo}
     build:
       context: ../backend
+      args:
+        VCS_REF: ${VCS_REF:-unknown}
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-betpulse}
       DB_USER: ${POSTGRES_USER:-betpulse}
@@ -32,6 +34,7 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin123!}
       ADMIN_DISPLAY_NAME: ${ADMIN_DISPLAY_NAME:-Administrador}
       SESSION_COOKIE_SECURE: "false"
+      SPORTSTATS_API_KEY: ${SPORTSTATS_API_KEY:-}
       OPENDOTA_API_KEY: ${OPENDOTA_API_KEY:-}
       OPENDOTA_SCHEDULER_ENABLED: ${OPENDOTA_SCHEDULER_ENABLED:-true}
       OPENDOTA_RESULT_SCHEDULER_ENABLED: ${OPENDOTA_RESULT_SCHEDULER_ENABLED:-true}
@@ -58,6 +61,7 @@ services:
       context: ../frontend
       args:
         BACKEND_URL: http://backend:8081
+        VCS_REF: ${VCS_REF:-unknown}
     ports:
       - "${DEMO_PORT:-3000}:3000"
     environment:

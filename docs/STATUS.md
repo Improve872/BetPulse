@@ -1,19 +1,37 @@
 # Estado del proyecto
 
-Última actualización: 2026-11-25
+Última actualización: 2026-11-29
 
 > Estado vigente únicamente. El histórico de hitos cerrados vive en `docs/milestones/`.
 
 ## Hito actual
 
-**M7 y M8 cerrados. Rediseño UX público implementado y verificado (2026-11-25), pendiente de visto bueno visual final y de regenerar el kit de demo.** Backend 140/140, frontend 18/18, E2E 1/1, lint y build verdes. M3c sigue bloqueado por falta de calendario pre-partida.
+**M3c y pulido administrativo implementados y verificados localmente.** Backend 156/156, frontend 18/18 y E2E 7/7; lint/build verdes. El autor autorizó documentación, publicación en GitHub y actualización de Docker. Se está regenerando y verificando el kit con migraciones V1–V16; CI remoto pendiente de esta publicación. M7/M8 cerrados; M9 implementado, pendiente de visto bueno visual final.
 
 Cerrados: M0 (capturas GSI reales), M1 (identidad y wallet), M2a (catálogo OpenDota + SSE), M2b (partida propia GSI), M3a y M3b (cuatro mercados en vivo con cuotas), M4 (apuestas simples con holds), M5 (liquidación, payout/void, admin y auditoría), M6a (arena visual y sistema de diseño), M6b (streaming oficial y cierre de producto), M6c (copy de producto y saldo administrativo), M6d (cuenta, rail en vivo y checkout simulado), M8b (fútbol pre-partida apostable), M8c (NBA pre-partida apostable). Detalle en `docs/milestones/`.
+
+## Pulido administrativo vigente
+
+- `/admin`: resumen operativo, exposición por deporte y estado de fuentes con presupuesto SportStats guardado; no consume API externa.
+- Navegación común responsive: Resumen, Apuestas, Mercados, Usuarios, Incidencias, Auditoría y Transmisiones. Mercados de todos los deportes; filtros y paginación SQL de 25 filas en las listas principales.
+- Ficha de usuario con apuestas, ledger y auditoría; ajustes de saldo con motivo, revisión y confirmación. Reintentos mantienen Idempotency-Key. Incidencias enlaza casos pendientes para investigar/anular sin inventar ganadores.
+- Diálogos internos sustituyen prompt/confirm nativos; motivo de transmisiones también se audita. Suspensión manual persistente; Dota en vivo espera nuevo snapshot confiable al levantar el bloqueo. Migración V16.
+- Verificación: backend 156/156 y frontend 18/18; lint/build verdes. QA visual en 1440 y 390; E2E de administración incluye respuesta perdida sin duplicar saldo. Publicación autorizada por el autor; CI remoto pendiente de ejecución.
+- Pendientes de alcance: roles/bloqueo de cuentas, traducción completa de la nueva consola. No se anuncian como implementados.
+
+## M3c vigente
+
+- API real autenticada devuelve próximos encuentros y finales. Caché y presupuesto persistentes en PostgreSQL; migraciones V14–V15.
+- `DOTA_SERIES` / `DS:` separan series BO1/3/5 de mapas DOTA. Ganador de serie HOME/AWAY, Elo desde finales reales, margen y versionado; sin historial suficiente no hay cuotas.
+- Cierre conservador por horario, estado y frescura; WO/cambio de horario/equipos/BO anulan. Resultado válido entra en sport_results; settlement exactamente una vez; 48 h sin resultado anula.
+- UI `/dota-2`, torneos, filtros, banner existente, monogramas, boleto, portada y crédito visible SportStatsAPI. Próximos y acceso al catálogo en vivo.
+- Clave solo `backend/.env.local.properties` (ignorada por Git y Docker) o entorno. No se contrata ni paga ningún plan.
+- Verificación local completa: backend 150/150, frontend 18/18, lint y build; Playwright 3/3: Dota desktop/móvil, apuesta sobre serie real y flujo de depósito/apuesta/liquidación. QA inicial real: 13 series próximas, 9 con mercado. Publicación autorizada; CI remoto pendiente de ejecución.
 
 ## Estado del sistema
 
 - Backend Spring Boot 3.5.16 / Java 21 en `8081`; compila y arranca con PostgreSQL real.
-- Frontend Next.js 15.5.28 + React 19.1 + Tailwind 4; lint y build verdes. Rutas `/`, `/account`, `/wallet`, `/bets`, `/sports`, `/nba`, `/admin`, `/admin/markets`, `/admin/streams`, `/admin/users` y `/match/[id]`.
+- Frontend Next.js 15.5.28 + React 19.1 + Tailwind 4; lint y build verdes. Rutas `/admin/bets`, `/admin/audit`, `/admin/incidents`, `/admin/users/[id]`, `/dota-2`, `/`, `/account`, `/wallet`, `/bets`, `/sports`, `/nba`, `/admin`, `/admin/markets`, `/admin/streams`, `/admin/users` y `/match/[id]`.
 - Lobby con datos reales por SSE: portada de tres destacados, filas por competición de 78 px, buscador, rangos de fecha, boleto de 300 px y modales de mercados.
 - M6a: el detalle de partido y `/match/[id]` conservan el tema arena nocturna con escudos reales y cuotas tipo price tile; el lobby evolucionó al tema claro (UX 2026-11-25).
 - Escudos: `LobbyTeam.teamId` desde OpenDota y proxy cacheado `GET /api/catalog/teams/{id}/logo`; fallback a monograma si el equipo o el CDN fallan.
@@ -96,9 +114,9 @@ Cerrados: M0 (capturas GSI reales), M1 (identidad y wallet), M2a (catálogo Open
 
 ## Próxima acción
 
-1. Visto bueno visual final y push del rediseño. El kit de demo ya está regenerado con la UI nueva.
+1. Probar como usuario final en `http://localhost:3000/dota-2`. App local con clave configurada fuera de Git. Publicación y regeneración Docker autorizadas; ejecutar CI remoto y verificar el nuevo kit.
 2. Opcional: subir `next` de `15.5.28` a `15.5.29` para cerrar las 2 vulnerabilidades de producción de `npm audit` (el audit lo propone como parche; no aplicado).
-3. Opcional: M3c si aparece calendario fiable; Steam `GetLiveLeagueGames` si hay API key; pulido admin (usuarios, exposición, salud).
+3. Opcional: Steam `GetLiveLeagueGames` si hay API key; pulido admin (usuarios, exposición, salud).
 
 ## Pendiente de entorno (opcional)
 
@@ -107,7 +125,7 @@ Cerrados: M0 (capturas GSI reales), M1 (identidad y wallet), M2a (catálogo Open
 
 ## Bloqueos
 
-- OpenDota no ofrece calendario futuro fiable para M3c.
+- M3c ya obtiene calendario de SportStatsAPI Free. El proveedor puede retrasar datos 15 min; refresco horario y máximo local 80 requests/24 h. CI remoto pendiente de publicación autorizada.
 - Sin `STEAM_API_KEY` no hay draft, torres ni Roshan en vivo; el feed pro funciona con OpenDota.
 - `npm audit`: 2 vulnerabilidades en dependencias de producción (PostCSS embebido en Next 15) y 6 en desarrollo (Vite/esbuild); sin críticas tras subir Vitest 5. Se resolverán con la actualización mayor de Next en M7.
 - ESPN es una API no oficial y sin SLA; exige `User-Agent` propio. Si cambia el esquema o cae, el calendario de fútbol queda vacío o `STALE` sin afectar Dota.

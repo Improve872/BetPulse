@@ -1,16 +1,17 @@
 import { HomeLobby } from "@/components/home-lobby";
 import { getLobbyData } from "@/lib/catalog";
 import { getLiveMarkets } from "@/lib/markets";
-import { getBasketballFixtures, getFixtures } from "@/lib/sports";
+import { getBasketballFixtures, getFixtures, getDotaFixtures } from "@/lib/sports";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [data, markets, soccer, basketball] = await Promise.all([
+  const [data, markets, soccer, basketball, dotaSeries] = await Promise.all([
     getLobbyData(),
     getLiveMarkets(),
     getFixtures(),
     getBasketballFixtures(),
+    getDotaFixtures(),
   ]);
 
   return (
@@ -19,6 +20,7 @@ export default async function Home() {
       markets={markets}
       soccer={soccer}
       basketball={basketball}
+      dotaSeries={dotaSeries}
     />
   );
 }

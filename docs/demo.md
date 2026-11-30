@@ -395,3 +395,12 @@ simulado están documentados en README/runbook (ADR-037).
 | Sin internet | Hotspot; la app abre con lobby vacío y mercados GSI si hay partida |
 | ESPN caído o sin partidos | `/sports` queda vacío o sin cuotas; Dota no se afecta. Se puede omitir el segmento pre-partida |
 | Fecha de tarjeta rechazada | Ya corregido: se acepta cualquier fecha válida (ADR-041) |
+
+
+## M3c y consola administrativa en Docker
+
+El kit actualizado incluye `/dota-2`, la consola administrativa y Flyway V1–V16. Configurar SPORTSTATS_API_KEY en el `.env` local del compose/kit; nunca en la imagen. Dota prepartida funciona sin GSI. Demostrar ganador de serie BO3, cierre por hora, apuesta y retención; el resultado real llega del proveedor. Para la demostración de liquidación inmediata, conservar el flujo de GSI del guion o mostrar una anulación administrativa auditada.
+
+En `/admin`: métricas y fuentes → mercados por deporte → ficha del usuario → apuestas/movimientos → auditoría. Al actuar, explicar el motivo y marcar la revisión en el diálogo. Un bloqueo manual sobrevive al refresco; reanudar Dota en vivo espera un snapshot confiable. No se modifica el ganador manualmente.
+
+Actualización: reconstruir con compose `up -d --build --wait`, sin borrar volúmenes. Kit portátil: `scripts/demo-package.ps1`; `images.json` evita arrancar imágenes antiguas. La clave queda fuera del tar y del repositorio. Ver el runbook de `demo-kit/README.md`.

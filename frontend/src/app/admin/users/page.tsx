@@ -1,5 +1,2 @@
-import { AdminUsersPage } from "@/components/admin-users-page";
-
-export default function AdminUsersRoute() {
-  return <AdminUsersPage />;
-}
+import { AdminConsole } from "@/components/admin-console";
+export default function Page() {return <AdminConsole mode="users"/>;}

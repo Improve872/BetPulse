@@ -30,6 +30,7 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin123!}
       ADMIN_DISPLAY_NAME: ${ADMIN_DISPLAY_NAME:-Administrador}
       SESSION_COOKIE_SECURE: "false"
+      SPORTSTATS_API_KEY: ${SPORTSTATS_API_KEY:-}
       OPENDOTA_API_KEY: ${OPENDOTA_API_KEY:-}
     depends_on:
       postgres:

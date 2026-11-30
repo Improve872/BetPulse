@@ -1,5 +1,2 @@
-import { AdminMarketsPage } from "@/components/admin-markets-page";
-
-export default function AdminMarketsRoute() {
-  return <AdminMarketsPage />;
-}
+import { AdminConsole } from "@/components/admin-console";
+export default function Page() {return <AdminConsole mode="markets"/>;}

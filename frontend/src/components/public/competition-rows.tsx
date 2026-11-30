@@ -39,6 +39,7 @@ const primaryWidth = "md:w-[242px] md:flex-none";
 const pairWidth = "md:w-[180px] md:flex-none";
 
 function gridColumns(sport: CompetitionSection["sport"]) {
+  if (sport === "dota") return "minmax(0,1fr) 180px";
   if (sport === "football") {
     return "minmax(0,1fr) 242px 180px";
   }
@@ -140,6 +141,7 @@ export function CompetitionRows({
 function MarketLabels({ sport }: { sport: CompetitionSection["sport"] }) {
   const { t } = useLanguage();
 
+  if (sport === "dota") return <span className="w-[180px] text-center text-xs font-semibold text-muted">{t("dota.seriesWinner")}</span>;
   if (sport === "football") {
     return (
       <>
@@ -235,6 +237,7 @@ function FixtureLine({
           </span>
           <span className="block text-[12px] font-semibold tabular-nums text-ink">
             {timing.time}
+            {sport === "dota" && <span className="block text-[10px] text-muted">{fixture.statusDetail}</span>}
           </span>
         </span>
         <div className="min-w-0 flex-1 space-y-1">
@@ -262,7 +265,7 @@ function FixtureLine({
                       : (fixture.away.shortName ?? fixture.away.name)
                 }
                 odds={selection.odds}
-                disabled={primary.status !== "OPEN"}
+                disabled={primary.status !== "OPEN" || new Date(fixture.kickoff).getTime() <= Date.now()}
                 widthClass={
                   primary.selections.length > 2 ? "md:w-[78px]" : cellWidth
                 }

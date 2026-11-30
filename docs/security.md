@@ -280,3 +280,15 @@ Reglas:
 - [ ] Escaneo de dependencias en CI (paso de `npm audit` añadido; Dependabot configurado).
 - [ ] Pruebas XSS y DAST.
 - [x] Documentación de entorno local y juego responsable.
+
+
+## M3c — Credencial y presupuesto externo
+
+SPORTSTATS_API_KEY solo backend: variable de entorno o `backend/.env.local.properties` ignorado por Git y Docker. Nunca se expone en respuestas, logs o frontend. Acceso exclusivamente gratuito sin compras automáticas. Presupuesto persistente 80/24 h, 5/min; sin reintento inmediato. Apuestas de series exigen horario futuro, estado NS y feed actualizado; el retraso externo nunca extiende el cierre. Cambios y resultados inconsistentes se cierran o anulan conservadoramente. Test de aislamiento evita consultas de IDs DS a OpenDota.
+
+
+## Consola administrativa pulida
+
+Todos los modelos de lectura `/api/admin/console/*` exigen ADMIN y tienen pruebas de 401/403. La ficha selecciona columnas explícitas sin hashes ni secretos. La paginación está limitada a 25 filas por página; búsquedas parametrizadas. Auditoría sigue append-only y solo permite lectura. Las acciones reutilizan servicios financieros existentes y requieren motivo; la UI confirma el elemento y su efecto. Reintentos de ajustes de saldo mantienen su clave de idempotencia. No se añaden cambios de roles, bloqueo de usuarios ni resultados manuales.
+
+Las suspensiones administrativas no se sobrescriben por el feed. Reanudar no abre mercados terminales ni prepartidas ya iniciadas/resueltas; mapas Dota vuelven a aceptar apuestas tras la validación del siguiente snapshot. Publicación remota autorizada por el autor; las credenciales locales siguen excluidas de Git e imágenes.

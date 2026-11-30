@@ -1,19 +1,14 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
-import { ApiError } from "@/lib/api";
+import { AdminActionDialog } from "@/components/admin-action-dialog";
+import { ApiError, apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { cn, formatDateTime } from "@/lib/format";
 import { useLanguage } from "@/lib/i18n";
 import {
-  deleteStream,
   getStreams,
   saveStream,
-  setStreamEnabled,
   type AdminStream,
   type StreamProvider,
 } from "@/lib/streams";
@@ -23,7 +18,6 @@ type Scope = "match" | "league";
 export function AdminStreamsPage() {
   const { t, language } = useLanguage();
   const { user, loading } = useAuth();
-  const router = useRouter();
   const [streams, setStreams] = useState<AdminStream[]>([]);
   const [scope, setScope] = useState<Scope>("match");
   const [matchId, setMatchId] = useState("");
@@ -114,46 +108,14 @@ export function AdminStreamsPage() {
     }
   };
 
-  const toggle = async (stream: AdminStream) => {
-    setError("");
-    try {
-      await setStreamEnabled(stream.id, !stream.enabled);
-      await load();
-    } catch (caught) {
-      setError(
-        caught instanceof ApiError ? caught.message : t("admin.streamsError"),
-      );
-    }
-  };
-
-  const remove = async (stream: AdminStream) => {
-    if (!window.confirm(t("admin.streamDeleteConfirm"))) {
-      return;
-    }
-    setError("");
-    try {
-      await deleteStream(stream.id);
-      setNotice(t("admin.streamDeleted"));
-      await load();
-    } catch (caught) {
-      setError(
-        caught instanceof ApiError ? caught.message : t("admin.streamsError"),
-      );
-    }
-  };
+  const [pending,setPending]=useState<{stream:AdminStream;kind:"toggle"|"delete"}|null>(null);
+  const toggle = async (stream:AdminStream)=>setPending({stream,kind:"toggle"});
+  const remove = async (stream:AdminStream)=>setPending({stream,kind:"delete"});
 
   return (
-    <div className="min-h-screen bg-paper">
-      <SiteHeader
-        game="dota2"
-        activeView="all"
-        onGameChange={() => undefined}
-        onNavigate={() => router.push("/")}
-        onLogin={() => router.push("/")}
-        onRegister={() => router.push("/")}
-      />
+    <div className="min-w-0">
 
-      <main className="mx-auto max-w-[1100px] px-4 pb-16 pt-8 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-full pb-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent-strong">
@@ -165,26 +127,6 @@ export function AdminStreamsPage() {
             <p className="mt-1 text-sm text-muted">
               {t("admin.streamsSubtitle")}
             </p>
-          </div>
-          <div className="flex items-center gap-4">
-            <Link
-              href="/admin"
-              className="text-xs font-semibold text-accent-strong hover:underline"
-            >
-              {t("admin.bets")}
-            </Link>
-            <Link
-              href="/admin/markets"
-              className="text-xs font-semibold text-accent-strong hover:underline"
-            >
-              {t("admin.markets")}
-            </Link>
-            <Link
-              href="/admin/users"
-              className="text-xs font-semibold text-accent-strong hover:underline"
-            >
-              {t("admin.users")}
-            </Link>
           </div>
         </div>
 
@@ -427,7 +369,8 @@ export function AdminStreamsPage() {
         ) : null}
       </main>
 
-      <SiteFooter />
+
+      {pending&&<AdminActionDialog title={pending.kind==="delete"?"Eliminar transmisión":"Cambiar disponibilidad"} description={`${pending.stream.provider} · ${pending.stream.channelOrVideo}. ${pending.kind==="delete"?"Se eliminará esta asignación de transmisión.":"Cambiará su visibilidad para los usuarios."}`} confirmLabel="Confirmar cambio" onClose={()=>setPending(null)} onConfirm={async values=>{await apiFetch(`/api/admin/streams/${pending.stream.id}${pending.kind==="toggle"?"/enabled":""}`,{method:pending.kind==="delete"?"DELETE":"POST",body:JSON.stringify({enabled:!pending.stream.enabled,reason:values.reason})});await load();setNotice("Cambio guardado y auditado.");}}/>}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowRightIcon } from "@/components/icons";
 import { LoginModal, type LoginMode } from "@/components/login-modal";
 import { MatchDetailModal } from "@/components/match-detail-modal";
@@ -50,6 +50,7 @@ type HomeLobbyProps = {
   markets: LiveMarketsData;
   soccer: FixturesResponse;
   basketball: FixturesResponse;
+  dotaSeries: FixturesResponse;
 };
 
 type Range = DateRange;
@@ -69,6 +70,7 @@ export function HomeLobby({
   markets: initialMarkets,
   soccer,
   basketball,
+  dotaSeries,
 }: HomeLobbyProps) {
   const { t, language } = useLanguage();
   const { data, markets, connection, retry } = useLobbyFeed(
@@ -90,6 +92,7 @@ export function HomeLobby({
       : "week";
   });
   const [liveOnly, setLiveOnly] = useState(false);
+  useEffect(() => { if (new URLSearchParams(window.location.search).get("view") === "live") setLiveOnly(true); }, []);
   const [query, setQuery] = useState("");
   const [loginOpen, setLoginOpen] = useState(false);
   const [loginMode, setLoginMode] = useState<LoginMode>("login");
@@ -122,6 +125,7 @@ export function HomeLobby({
     [basketball.leagues],
   );
 
+  const seriesPool = useMemo(() => dotaSeries.leagues.flatMap(l => l.fixtures), [dotaSeries]);
   const footballPool = useMemo(
     () => soccerFixtures.filter((fixture) => fixture.markets.length > 0),
     [soccerFixtures],
@@ -162,6 +166,7 @@ export function HomeLobby({
     if (footballPool[0]) seeds.push({ kind: "fixture", value: footballPool[0] });
     const dotaSeed = namedDota[0] ?? dotaPool[0];
     if (dotaSeed) seeds.push({ kind: "dota", value: dotaSeed });
+    else if (seriesPool[0]) seeds.push({kind: "fixture", value: seriesPool[0]});
     if (seeds.length < 3 && footballPool[1]) {
       seeds.push({ kind: "fixture", value: footballPool[1] });
     }
@@ -170,7 +175,7 @@ export function HomeLobby({
       seeds.push({ kind: "fixture", value: nbaFallback });
     }
     return seeds.slice(0, 3);
-  }, [dotaPool, footballPool, namedDota, nbaPool]);
+  }, [dotaPool, footballPool, namedDota, nbaPool, seriesPool]);
 
   const featuredEvents = useMemo<FeaturedEvent[]>(
     () =>
@@ -200,7 +205,7 @@ export function HomeLobby({
         }
         const fixture = seed.value as Fixture;
         const primary = primaryFixtureMarket(fixture);
-        const sport: PublicSport = nbaPool.includes(fixture) ? "nba" : "football";
+        const sport: PublicSport = seriesPool.includes(fixture) ? "dota" : nbaPool.includes(fixture) ? "nba" : "football";
         const timing = kickoffTiming(fixture.kickoff, language);
         const dayLabel =
           timing.day === "today"
@@ -210,7 +215,7 @@ export function HomeLobby({
               : timing.weekday;
         return {
           id: `f:${fixture.id}`,
-          sport,
+          sport: sport === "dota" ? "esports" : sport,
           competition: fixture.leagueName,
           homeName: fixture.home.name,
           awayName: fixture.away.name,
@@ -226,13 +231,13 @@ export function HomeLobby({
                 : "SCHEDULED",
           meta: `${dayLabel} ${timing.time}`,
           image:
-            sport === "nba"
+            sport === "dota" ? "/hero/esports-wide.jpg" : sport === "nba"
               ? "/hero/basketball-wide.jpg"
               : "/hero/football-wide.jpg",
           market: primary ? fixtureToMarket(fixture, primary, sport) : undefined,
         } satisfies FeaturedEvent;
       }),
-    [featuredSeeds, language, marketByMatchId, nbaPool, t],
+    [featuredSeeds, language, marketByMatchId, nbaPool, seriesPool, t],
   );
 
   const featuredIds = useMemo(
@@ -274,6 +279,10 @@ export function HomeLobby({
     const result: CompetitionSection[] = [];
 
     if (!liveOnly) {
+      for (const league of dotaSeries.leagues) {
+        const rows = league.fixtures.filter(f => !featuredIds.has(`f:${f.id}`) && within(f.kickoff) && matches(f.home.name, f.away.name, f.leagueName));
+        if (rows.length) result.push({id: `ds:${league.id}`,name: league.name,sport:"dota",rows: rows.map(fixture => ({kind:"fixture",fixture,sport:"dota"}))});
+      }
       const nbaRows = nbaPool
         .filter(
           (fixture) =>
@@ -373,6 +382,7 @@ export function HomeLobby({
     liveOnly,
     marketByMatchId,
     nbaPool,
+    dotaSeries,
     query,
     range,
     rangeStart,
@@ -409,7 +419,7 @@ export function HomeLobby({
         selectionLabel: matchSelectionLabel(match, market, selection.key, t),
       };
     }
-    const fixture = [...soccerFixtures, ...nbaFixtures].find(
+    const fixture = [...soccerFixtures, ...nbaFixtures, ...seriesPool].find(
       (candidate) => candidate.id === betSelection.fixtureId,
     );
     const fixtureMarket = fixture?.markets.find(
@@ -439,7 +449,7 @@ export function HomeLobby({
         { home: fixture.home.name, away: fixture.away.name },
       ),
     };
-  }, [betSelection, liveMatches, marketByMatchId, nbaFixtures, soccerFixtures, t]);
+  }, [betSelection, liveMatches, marketByMatchId, nbaFixtures, soccerFixtures, seriesPool, t]);
 
   const selected = betSelection
     ? betSelection.kind === "dota"
@@ -492,17 +502,17 @@ export function HomeLobby({
 
   const openFeatured = (event: FeaturedEvent) => {
     const id = event.id.slice(2);
-    if (event.sport === "esports") {
+    if (event.id.startsWith("d:")) {
       setDotaModalId(id);
       return;
     }
-    const fixture = [...soccerFixtures, ...nbaFixtures].find(
+    const fixture = [...soccerFixtures, ...nbaFixtures, ...seriesPool].find(
       (candidate) => candidate.id === id,
     );
     if (fixture) {
       setFixtureModal({
         fixture,
-        sport: nbaFixtures.includes(fixture) ? "nba" : "football",
+        sport: seriesPool.includes(fixture) ? "dota" : nbaFixtures.includes(fixture) ? "nba" : "football",
       });
     }
   };
@@ -513,14 +523,14 @@ export function HomeLobby({
     selection: Selection,
   ) => {
     const id = event.id.slice(2);
-    if (event.sport === "esports") {
+    if (event.id.startsWith("d:")) {
       const match = liveMatches.find((candidate) => candidate.id === id);
       if (match) {
         selectDota(match, market, selection);
       }
       return;
     }
-    const fixture = [...soccerFixtures, ...nbaFixtures].find(
+    const fixture = [...soccerFixtures, ...nbaFixtures, ...seriesPool].find(
       (candidate) => candidate.id === id,
     );
     const fixtureMarket = fixture?.markets.find(
@@ -531,7 +541,7 @@ export function HomeLobby({
         fixture,
         fixtureMarket,
         selection as FixtureSelection,
-        nbaFixtures.includes(fixture) ? "nba" : "football",
+        seriesPool.includes(fixture) ? "dota" : nbaFixtures.includes(fixture) ? "nba" : "football",
       );
     }
   };
@@ -666,6 +676,7 @@ export function HomeLobby({
         </div>
       </main>
 
+      <p className="mx-auto max-w-[1440px] px-7 py-4 text-xs text-muted"><a href="https://sportstatsapi.com" target="_blank" rel="noreferrer">Data: SportStatsAPI</a> · Dota 2: datos con hasta 15 minutos de retraso.</p>
       <SiteFooter />
 
       <MobileBetBar target={betTarget} onOpen={() => setBetPanelOpen(true)} />

@@ -46,12 +46,12 @@ public class AdminStreamController {
 	@PostMapping("/{id}/enabled")
 	public StreamView setEnabled(@PathVariable long id, @RequestBody @Valid EnabledRequest request,
 			Authentication authentication) {
-		return adminStreamService.setEnabled(actor(authentication), id, request.enabled());
+		return adminStreamService.setEnabled(actor(authentication), id, request.enabled(), request.reason());
 	}
 
 	@DeleteMapping("/{id}")
-	public void delete(@PathVariable long id, Authentication authentication) {
-		adminStreamService.delete(actor(authentication), id);
+	public void delete(@PathVariable long id, @RequestBody(required=false) @Valid ReasonRequest request, Authentication authentication) {
+		adminStreamService.delete(actor(authentication), id, request==null?null:request.reason());
 	}
 
 	private static UUID actor(Authentication authentication) {
@@ -63,7 +63,9 @@ public class AdminStreamController {
 			@Size(max = 500) String fallbackUrl, Boolean enabled) {
 	}
 
-	public record EnabledRequest(boolean enabled) {
+	public record ReasonRequest(@Size(max=200) String reason) {}
+
+	public record EnabledRequest(boolean enabled, @Size(max=200) String reason) {
 	}
 
 }

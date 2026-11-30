@@ -69,7 +69,7 @@ Objetivo: cuotas propias moviéndose con el partido.
 Tareas:
 
 - Modelo de mercados, selecciones, estados, versión y suspensión.
-- Pre-partida: Elo desde OpenDota + margen.
+- M3c: series Dota prepartida desde SportStatsAPI Free; Elo de series con resultados reales + margen (ADR-047).
 - En vivo: regresión logística con oro, XP, kills, torres, racks, Roshan y tiempo.
 - Historial de cuotas con features y versión del modelo.
 - Reglas de suspensión: kill, torre, Roshan, pausa, lag.

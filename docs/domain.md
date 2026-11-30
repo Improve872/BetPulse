@@ -261,8 +261,8 @@ Reglas:
 - `market_results` unique `(market_id)`.
 - `game_snapshots` unique `(snapshot_id)`.
 - `game_events` unique `(match_id, event_id)`.
-- `markets.source` en `OPENDOTA`/`GSI`/`ESPN`; `markets.practice` solo para partidas locales.
-- `markets.sport` en `DOTA`/`SOCCER`/`BASKETBALL`; el lobby solo lista `DOTA`.
+- `markets.source` en `OPENDOTA`/`GSI`/`ESPN`/`SPORTSTATS`; `markets.practice` solo para partidas locales.
+- `markets.sport` en `DOTA`/`SOCCER`/`BASKETBALL`/`DOTA_SERIES`; el lobby solo lista `DOTA`.
 - `sport_results` unique `match_id`; `READY` exige marcador y ganador.
 - `odds_history` append-only.
 - `audit_logs` append-only.
@@ -284,3 +284,10 @@ Reglas:
 13. Admin cambia cuota → auditoría con motivo.
 14. Intento de ver apuesta de otro usuario → denegado.
 15. Reinicio del backend → ledger y apuestas consistentes.
+
+
+## Series competitivas Dota (M3c)
+
+`DOTA_SERIES` distingue series `DS:<code>` de mapas `DOTA`. SportStatsAPI aporta equipos, BO, horario y resultados. Mercado `SERIES_WINNER` HOME/AWAY en BO1/3/5; BO2 sin mercado. Elo de series cronológico, prior 1500 y K=32; exige un resultado válido por equipo. No usa el rating como probabilidad de mapa. Margen global, cuotas con tres decimales y probabilidad con ocho.
+
+El primer horario observado nunca se retrasa para aceptar apuestas. Cambio de participantes, formato o reprogramación después de abrir: void. WO, cancelación, aplazamiento o abandono: void. Final exige marcador completo y ganador coincidente; sin resultado en 48 h: void. CLOSED no se reabre. `sport_results` alimenta el resolver de mercados y settlement existente. La aceptación verifica horario, estado NS y actualización del proveedor menor a dos horas.

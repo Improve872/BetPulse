@@ -16,6 +16,8 @@ RUN npm run build
 
 FROM node:24-alpine AS runtime
 WORKDIR /app
+ARG VCS_REF=unknown
+LABEL org.opencontainers.image.revision=$VCS_REF
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000

@@ -220,7 +220,7 @@ export function SiteHeader({
             {t("nav.home")}
           </Link>
           <Link
-            href="/#esports"
+            href="/?view=live#esports"
             className={cn(
               navBase,
               "text-white/65 hover:bg-white/10 hover:text-white",
@@ -452,11 +452,11 @@ export function SiteHeader({
                 {t("nav.nba")}
               </Link>
               <Link
-                href="/#esports"
+                href="/dota-2"
                 className={sportItemClass(activeSport === "esports")}
               >
                 <GamepadIcon className="hidden h-5 w-5 sm:block" />
-                {t("nav.esports")}
+                Dota 2
               </Link>
             </nav>
 
@@ -535,7 +535,7 @@ export function SiteHeader({
                 {t("nav.nba")}
               </Link>
               <Link
-                href="/#esports"
+                href="/dota-2"
                 onClick={() => setMenuOpen(false)}
                 className={cn(
                   "flex items-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-semibold transition",
@@ -545,7 +545,7 @@ export function SiteHeader({
                 )}
               >
                 <GamepadIcon className="h-4 w-4" />
-                {t("nav.esports")}
+                Dota 2
               </Link>
             </div>
 

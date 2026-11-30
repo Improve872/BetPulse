@@ -30,7 +30,7 @@ public class JdbcMatchResultStore implements MatchResultStore {
 				SELECT DISTINCT m.match_id
 				FROM markets m
 				LEFT JOIN match_results r ON r.match_id = m.match_id
-				WHERE m.status = 'CLOSED' AND r.match_id IS NULL
+				WHERE m.status = 'CLOSED' AND m.sport = 'DOTA' AND r.match_id IS NULL
 				ON CONFLICT (match_id) DO NOTHING
 				""");
 	}

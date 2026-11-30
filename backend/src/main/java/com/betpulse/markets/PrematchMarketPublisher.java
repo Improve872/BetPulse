@@ -63,6 +63,11 @@ public class PrematchMarketPublisher {
 
 	public void publish(String matchId, String sport, String marketKey, String title, BigDecimal line,
 			List<Quote> quotes, String historySource, Function<String, String> labels) {
+        publish(matchId, sport, marketKey, title, line, quotes, historySource, labels, SOURCE);
+    }
+
+    public void publish(String matchId, String sport, String marketKey, String title, BigDecimal line,
+            List<Quote> quotes, String historySource, Function<String, String> labels, String source) {
 		MarketState market = findMarket(matchId, marketKey);
 		if (market == null) {
 			jdbcTemplate.update("""
@@ -70,10 +75,10 @@ public class PrematchMarketPublisher {
 					    sport, opened_at)
 					VALUES (?, ?, ?, ?, CAST(? AS NUMERIC), ?, ?, false, ?, now())
 					ON CONFLICT (match_id, market_key) DO NOTHING
-					""", matchId, marketKey, marketKey, title, line, OPEN, SOURCE, sport);
+					""", matchId, marketKey, marketKey, title, line, OPEN, source, sport);
 			market = findMarket(matchId, marketKey);
 		}
-		if (market == null || SETTLED.equals(market.status()) || VOID.equals(market.status())) {
+		if (market == null || CLOSED.equals(market.status()) || "SUSPENDED".equals(market.status()) || SETTLED.equals(market.status()) || VOID.equals(market.status())) {
 			return;
 		}
 
@@ -84,10 +89,10 @@ public class PrematchMarketPublisher {
 
 		jdbcTemplate.update("""
 				UPDATE markets
-				SET status = ?, version = ?, suspension_reason = NULL, suspended_at = NULL,
+				SET title = ?, status = ?, version = ?, suspension_reason = NULL, suspended_at = NULL,
 				    opened_at = COALESCE(opened_at, now()), updated_at = now()
 				WHERE id = ?
-				""", OPEN, nextVersion, market.id());
+				""", title, OPEN, nextVersion, market.id());
 
 		for (Quote quote : quotes) {
 			jdbcTemplate.update("""

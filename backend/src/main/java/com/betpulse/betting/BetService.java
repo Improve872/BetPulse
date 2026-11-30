@@ -187,7 +187,11 @@ public class BetService {
 			throw ApiException.conflict("MATCH_STARTED",
 					"El partido ya comenzó. El mercado no acepta más apuestas.");
 		}
-		if (market.version() != request.marketVersion()) {
+		if ("DOTA_SERIES".equals(market.sport())) {
+            Boolean valid = jdbcTemplate.queryForObject("SELECT EXISTS(SELECT 1 FROM dota_series d, sportstats_state s WHERE s.id=1 AND 'DS:'||d.code=? AND d.payload->>'status'='NS' AND d.updated_at > now()-interval '2 hours' AND s.success_at > now()-interval '2 hours')", Boolean.class, market.matchId());
+            if (!Boolean.TRUE.equals(valid)) throw ApiException.conflict("FEED_STALE", "El calendario no está actualizado.");
+        }
+        if (market.version() != request.marketVersion()) {
 			throw ApiException.conflict("MARKET_VERSION_CHANGED",
 					"La versión del mercado cambió. Actualiza las cuotas e intenta de nuevo.");
 		}
