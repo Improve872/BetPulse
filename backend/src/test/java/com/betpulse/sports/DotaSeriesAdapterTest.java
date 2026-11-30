@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import static org.assertj.core.api.Assertions.*;
+@org.springframework.transaction.annotation.Transactional
 class DotaSeriesAdapterTest extends IntegrationTestBase {
  @Autowired DotaSeriesService service;
  @Autowired ObjectMapper json;
