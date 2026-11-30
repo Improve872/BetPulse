@@ -951,3 +951,12 @@ experiencia deportiva con identidad, sin inventar eventos ni promociones.
 Cerrar por hora conservadora (mínimo horario observado) o estado distinto de NS; no reabrir CLOSED ni reanudar apuestas si el feed está atrasado más de dos horas. Cambios de equipos, BO u horario después de publicar anulan el mercado; WO/cancelación/aplazamiento anulan. Final exige marcador válido acorde al BO y ganador consistente. Sin resultado a las 48 h: void. `sport_results` alimenta `market_results`; settlement no conoce el proveedor. Identidades son códigos del proveedor, sin asociar escudos por nombre: monogramas hasta un mapeo confirmado.
 
 **Consecuencias:** no se depende de Steam ni de una suscripción. No hay apuestas de series en vivo, BO2, cuotas externas, parlays ni cashout. La cobertura y latencia son las del plan gratuito; encuentros sin historial suficiente se muestran sin cuotas. La clave solo vive en configuración local, nunca en Git ni en el navegador.
+
+
+## ADR-048 — Consola administrativa operativa
+
+**Estado:** aceptada (2026-11-29), pulido solicitado por el autor; publicación remota sigue sin autorizar.
+
+**Decisión:** navegación administrativa común, resumen operativo, listas con filtros y paginación SQL, ficha de usuario de solo lectura con historial de apuestas y ledger, auditoría consultable y salud de fuentes. Mercados de todos los deportes; reutilizar acciones existentes con formularios explícitos, motivo y confirmación dentro de la app. No añadir permisos nuevos de modificación de usuarios/roles ni alterar el settlement. Incidencias permiten investigar y anular apuestas elegibles con las reglas existentes, sin inventar resultados. Páginas de solo lectura no consultan APIs externas. Listas nuevas separadas en /api/admin/console, protegidas por ADMIN, límites 25/100 y filtros parametrizados. No exponer hashes, claves ni sesiones. Datos reales, sin métricas de relleno.
+
+Suspensión manual persistente con flag propio; los pollers no pueden reabrirla ni borrar el motivo administrativo. Reanudar conserva las guardas de horario y feed al apostar; mercados terminales no se reabren. Se mantienen auditoría append-only, idempotencia de saldo y controles de acceso.

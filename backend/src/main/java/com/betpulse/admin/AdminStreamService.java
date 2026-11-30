@@ -44,16 +44,26 @@ public class AdminStreamService {
 
 	@Transactional
 	public StreamView setEnabled(UUID actorUserId, long id, boolean enabled) {
+		return setEnabled(actorUserId,id,enabled,"Cambio de disponibilidad");
+	}
+
+	@Transactional
+	public StreamView setEnabled(UUID actorUserId,long id,boolean enabled,String reason) {
 		StreamView stream = streamService.setEnabled(id, enabled);
-		audit(actorUserId, "STREAM_TOGGLED", stream, Map.of("enabled", enabled));
+		audit(actorUserId, "STREAM_TOGGLED", stream, Map.of("enabled", enabled,"reason",reason==null?"Cambio de disponibilidad":reason));
 		return stream;
 	}
 
 	@Transactional
 	public void delete(UUID actorUserId, long id) {
+		delete(actorUserId,id,"Eliminación administrativa");
+	}
+
+	@Transactional
+	public void delete(UUID actorUserId,long id,String reason) {
 		StreamView stream = streamService.get(id);
 		streamService.delete(id);
-		audit(actorUserId, "STREAM_DELETED", stream, Map.of());
+		audit(actorUserId, "STREAM_DELETED", stream, Map.of("reason",reason==null?"Eliminación administrativa":reason));
 	}
 
 	private void audit(UUID actorUserId, String action, StreamView stream, Map<String, Object> details) {

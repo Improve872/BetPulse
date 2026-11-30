@@ -297,3 +297,12 @@ Ver `docs/decisions.md` (ADR-001 a ADR-025).
 `GET /api/sports/dota/fixtures` normaliza al contrato de fixtures existente. `DotaSeriesModel` reconstruye Elo desde finales archivados; `PrematchMarketPublisher` publica con fuente SPORTSTATS e historial ELO_SERIES_V1. `DOTA_SERIES` y `DS:` aíslan los mapas en vivo. El poller OpenDota solo encola mercados DOTA. Resultados finales entran en `sport_results`, sin cambios en el núcleo de settlement.
 
 Frontend `/dota-2`: cuerpo claro, banner esports local, torneos, buscador, fechas, boleto compartido, monogramas sin mapeos especulativos. Portada incluye próximos y destacado de reserva. Navegación En vivo vuelve al catálogo existente. Atribución visible del proveedor; no hay pagos ni consultas del navegador al proveedor. Migraciones V14–V15.
+
+
+## Consola administrativa (ADR-048)
+
+`/admin` es el resumen operativo. `/admin/bets`, `/admin/markets`, `/admin/users`, `/admin/users/[id]`, `/admin/incidents`, `/admin/audit` y `/admin/streams` comparten AdminShell y navegación responsive. AdminConsole consume `/api/admin/console/*`: modelos de lectura protegidos por ADMIN, filtros SQL parametrizados y páginas de 25 filas con conteo total y orden estable. Ficha: datos básicos, apuestas, entradas del ledger y actividad administrativa; no expone contraseñas ni sesiones. Auditoría filtrable por fecha de Lima, responsable/acción/elemento; detalles expandibles.
+
+El dashboard agrega datos reales: usuarios, apuestas abiertas/en revisión, saldo retenido, retorno potencial, exposición por deporte y cachés de fuentes. La cuota SportStats se lee desde PostgreSQL; esta vista no consume el proveedor. Incidencias enlaza resultados pendientes >6 h y apuestas NEEDS_REVIEW para investigar; no establece ganadores manuales.
+
+AdminActionDialog centraliza motivo, revisión explícita y confirmación; errores conservan el formulario y los reintentos de saldo mantienen Idempotency-Key. Transmisiones usa el mismo diálogo para eliminar o cambiar disponibilidad y guarda el motivo en auditoría. `markets.admin_suspended` persiste el bloqueo manual; el poller conserva su motivo. Al levantar el bloqueo de un mapa Dota, se espera un nuevo snapshot confiable antes de reabrir. Mercados prepartida requieren kickoff futuro y resultado PENDING. Migración V16.

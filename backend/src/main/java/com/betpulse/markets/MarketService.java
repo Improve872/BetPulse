@@ -162,6 +162,7 @@ public class MarketService {
 			return;
 		}
 
+        if (Boolean.TRUE.equals(jdbcTemplate.queryForObject("SELECT admin_suspended FROM markets WHERE id=?", Boolean.class, market.id()))) return;
 		if (Boolean.TRUE.equals(match.paused())) {
 			suspendMarket(market.id(), "MATCH_PAUSED");
 			return;
@@ -292,7 +293,7 @@ public class MarketService {
 				UPDATE markets
 				SET status = ?, suspension_reason = ?, suspended_at = COALESCE(suspended_at, now()),
 				    updated_at = now()
-				WHERE match_id = ? AND status IN (?, ?)
+				WHERE match_id = ? AND status IN (?, ?) AND admin_suspended = false
 				""", SUSPENDED, reason, matchId, OPEN, SUSPENDED);
 		if (updated > 0) {
 			log.warn("Mercados de {} suspendidos por salud del feed: {} ({} mercados)", matchId, reason, updated);
@@ -304,7 +305,7 @@ public class MarketService {
 				UPDATE markets
 				SET status = ?, suspension_reason = ?, suspended_at = COALESCE(suspended_at, now()),
 				    updated_at = now()
-				WHERE id = ? AND status IN (?, ?)
+				WHERE id = ? AND status IN (?, ?) AND admin_suspended = false
 				""", SUSPENDED, reason, marketId, OPEN, SUSPENDED);
 	}
 

@@ -46,7 +46,7 @@ public class AdminMarketService {
 		}
 		jdbcTemplate.update("""
 				UPDATE markets
-				SET status = ?, suspension_reason = ?, suspended_at = COALESCE(suspended_at, now()),
+				SET admin_suspended = true, status = ?, suspension_reason = ?, suspended_at = COALESCE(suspended_at, now()),
 				    updated_at = now()
 				WHERE id = ?
 				""", SUSPENDED, reason, marketId);
@@ -59,11 +59,19 @@ public class AdminMarketService {
 		if (!SUSPENDED.equals(market.status())) {
 			throw ApiException.conflict("MARKET_NOT_SUSPENDED", "El mercado no está suspendido.");
 		}
-		jdbcTemplate.update("""
-				UPDATE markets
-				SET status = ?, suspension_reason = NULL, suspended_at = NULL, updated_at = now()
-				WHERE id = ?
-				""", OPEN, marketId);
+        if (!Boolean.TRUE.equals(jdbcTemplate.queryForObject("SELECT admin_suspended FROM markets WHERE id=?",Boolean.class,marketId))) {
+            throw ApiException.conflict("AUTOMATIC_SUSPENSION","La suspensión depende del feed; no puede levantarse manualmente.");
+        }
+        Boolean eligible=jdbcTemplate.queryForObject("SELECT EXISTS(SELECT 1 FROM markets m LEFT JOIN sport_results r ON r.match_id=m.match_id WHERE m.id=? AND (m.sport='DOTA' OR (r.status='PENDING' AND r.kickoff_at>now())))",Boolean.class,marketId);
+        if (!Boolean.TRUE.equals(eligible)) throw ApiException.conflict("MATCH_STARTED","El encuentro ya comenzó o fue resuelto.");
+        // Live markets wait for the next trusted snapshot before accepting bets.
+        jdbcTemplate.update("""
+            UPDATE markets SET admin_suspended=false,
+                status=CASE WHEN sport='DOTA' THEN 'SUSPENDED' ELSE 'OPEN' END,
+                suspension_reason=CASE WHEN sport='DOTA' THEN 'AWAITING_FEED' ELSE NULL END,
+                suspended_at=CASE WHEN sport='DOTA' THEN suspended_at ELSE NULL END, updated_at=now()
+            WHERE id=?
+            """,marketId);
 		audit(actorUserId, "MARKET_RESUMED", market, Map.of("reason", reason));
 	}
 

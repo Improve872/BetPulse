@@ -57,8 +57,16 @@ class AdminMarketFlowTest extends IntegrationTestBase {
 		adminMarketService.suspend(marketId, adminId, "Revisión");
 		assertThat(status(marketId)).isEqualTo("SUSPENDED");
 		assertThat(reason(marketId)).isEqualTo("Revisión");
+        String matchId=jdbcTemplate.queryForObject("SELECT match_id FROM markets WHERE id=?",String.class,marketId);
+        marketService.sync(lobby(matchId));
+        assertThat(status(marketId)).isEqualTo("SUSPENDED");
+        assertThat(reason(marketId)).isEqualTo("Revisión");
+        assertThat(jdbcTemplate.queryForObject("SELECT admin_suspended FROM markets WHERE id=?",Boolean.class,marketId)).isTrue();
 
 		adminMarketService.resume(marketId, adminId, "Revisado");
+        assertThat(status(marketId)).isEqualTo("SUSPENDED");
+        assertThat(reason(marketId)).isEqualTo("AWAITING_FEED");
+        marketService.sync(lobby(matchId));
 		assertThat(status(marketId)).isEqualTo("OPEN");
 		assertThat(reason(marketId)).isNull();
 	}
