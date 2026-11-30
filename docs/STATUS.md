@@ -1,14 +1,23 @@
 # Estado del proyecto
 
-Última actualización: 2026-11-25
+Última actualización: 2026-11-29
 
 > Estado vigente únicamente. El histórico de hitos cerrados vive en `docs/milestones/`.
 
 ## Hito actual
 
-**M7 y M8 cerrados. Rediseño UX público implementado y verificado (2026-11-25), pendiente de visto bueno visual final y de regenerar el kit de demo.** Backend 140/140, frontend 18/18, E2E 1/1, lint y build verdes. M3c sigue bloqueado por falta de calendario pre-partida.
+**M3c implementado y validado localmente.** Series competitivas de Dota prepartida con SportStatsAPI Free, Elo, apuestas y liquidación; nueva página `/dota-2`. Backend 150/150 y frontend 18/18, lint/build verdes; E2E 3/3: navegación móvil, apuesta sobre serie real y flujo completo de dinero. Cierre formal pendiente de CI remoto y revisión de usuario. La revisión automática rechazó publicar la rama en el repositorio público sin autorización explícita; commits locales guardados en `codex/m3c-dota-prematch`. M7 y M8 cerrados. M9 implementado, pendiente de visto bueno visual final. El kit binario existente es anterior a M3c; los compose y ejemplos de configuración ya admiten el proveedor nuevo.
 
 Cerrados: M0 (capturas GSI reales), M1 (identidad y wallet), M2a (catálogo OpenDota + SSE), M2b (partida propia GSI), M3a y M3b (cuatro mercados en vivo con cuotas), M4 (apuestas simples con holds), M5 (liquidación, payout/void, admin y auditoría), M6a (arena visual y sistema de diseño), M6b (streaming oficial y cierre de producto), M6c (copy de producto y saldo administrativo), M6d (cuenta, rail en vivo y checkout simulado), M8b (fútbol pre-partida apostable), M8c (NBA pre-partida apostable). Detalle en `docs/milestones/`.
+
+## M3c vigente
+
+- API real autenticada devuelve próximos encuentros y finales. Caché y presupuesto persistentes en PostgreSQL; migraciones V14–V15.
+- `DOTA_SERIES` / `DS:` separan series BO1/3/5 de mapas DOTA. Ganador de serie HOME/AWAY, Elo desde finales reales, margen y versionado; sin historial suficiente no hay cuotas.
+- Cierre conservador por horario, estado y frescura; WO/cambio de horario/equipos/BO anulan. Resultado válido entra en sport_results; settlement exactamente una vez; 48 h sin resultado anula.
+- UI `/dota-2`, torneos, filtros, banner existente, monogramas, boleto, portada y crédito visible SportStatsAPI. Próximos y acceso al catálogo en vivo.
+- Clave solo `backend/.env.local.properties` (ignorada por Git y Docker) o entorno. No se contrata ni paga ningún plan.
+- Verificación local completa: backend 150/150, frontend 18/18, lint y build; Playwright 3/3: Dota desktop/móvil, apuesta sobre serie real y flujo de depósito/apuesta/liquidación. QA inicial real: 13 series próximas, 9 con mercado. CI remoto pendiente de autorización de publicación.
 
 ## Estado del sistema
 
@@ -96,9 +105,9 @@ Cerrados: M0 (capturas GSI reales), M1 (identidad y wallet), M2a (catálogo Open
 
 ## Próxima acción
 
-1. Visto bueno visual final y push del rediseño. El kit de demo ya está regenerado con la UI nueva.
+1. Probar como usuario final en `http://localhost:3000/dota-2`. App local con clave configurada fuera de Git. Autorizar publicación de la rama si se desea ejecutar CI remoto; después registrar cierre formal de M3c. Regenerar kit binario antes de distribuirlo.
 2. Opcional: subir `next` de `15.5.28` a `15.5.29` para cerrar las 2 vulnerabilidades de producción de `npm audit` (el audit lo propone como parche; no aplicado).
-3. Opcional: M3c si aparece calendario fiable; Steam `GetLiveLeagueGames` si hay API key; pulido admin (usuarios, exposición, salud).
+3. Opcional: Steam `GetLiveLeagueGames` si hay API key; pulido admin (usuarios, exposición, salud).
 
 ## Pendiente de entorno (opcional)
 
@@ -107,7 +116,7 @@ Cerrados: M0 (capturas GSI reales), M1 (identidad y wallet), M2a (catálogo Open
 
 ## Bloqueos
 
-- OpenDota no ofrece calendario futuro fiable para M3c.
+- M3c ya obtiene calendario de SportStatsAPI Free. El proveedor puede retrasar datos 15 min; refresco horario y máximo local 80 requests/24 h. Falta CI remoto por restricción de publicación, no por fallo de código.
 - Sin `STEAM_API_KEY` no hay draft, torres ni Roshan en vivo; el feed pro funciona con OpenDota.
 - `npm audit`: 2 vulnerabilidades en dependencias de producción (PostCSS embebido en Next 15) y 6 en desarrollo (Vite/esbuild); sin críticas tras subir Vitest 5. Se resolverán con la actualización mayor de Next en M7.
 - ESPN es una API no oficial y sin SLA; exige `User-Agent` propio. Si cambia el esquema o cae, el calendario de fútbol queda vacío o `STALE` sin afectar Dota.

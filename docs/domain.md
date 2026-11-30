@@ -261,8 +261,8 @@ Reglas:
 - `market_results` unique `(market_id)`.
 - `game_snapshots` unique `(snapshot_id)`.
 - `game_events` unique `(match_id, event_id)`.
-- `markets.source` en `OPENDOTA`/`GSI`/`ESPN`; `markets.practice` solo para partidas locales.
-- `markets.sport` en `DOTA`/`SOCCER`/`BASKETBALL`; el lobby solo lista `DOTA`.
+- `markets.source` en `OPENDOTA`/`GSI`/`ESPN`/`SPORTSTATS`; `markets.practice` solo para partidas locales.
+- `markets.sport` en `DOTA`/`SOCCER`/`BASKETBALL`/`DOTA_SERIES`; el lobby solo lista `DOTA`.
 - `sport_results` unique `match_id`; `READY` exige marcador y ganador.
 - `odds_history` append-only.
 - `audit_logs` append-only.
