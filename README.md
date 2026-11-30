@@ -103,3 +103,12 @@ npm run build
 
 El E2E inyecta una partida GSI firmada, apuesta desde el navegador y espera la
 liquidación real (`WON`) antes de comprobar el saldo.
+
+
+### Dota 2 competitivo prepartida (M3c)
+
+Abrir `/dota-2`. Para el calendario gratuito, crear `backend/.env.local.properties` (ignorado por Git) con `SPORTSTATS_API_KEY=tu_clave` o exportar esa variable antes de arrancar backend. Nunca añadir la clave a archivos versionados. En Docker, definirla en el `.env` local del compose; no se empaqueta dentro de las imágenes.
+
+El primer refresco empieza unos 15 segundos después del arranque; requiere internet. Calendario y resultados se guardan en PostgreSQL. Red: refresco horario, máximo 80 solicitudes/24 h y 5/min; páginas de resultados limitadas a 200 encuentros de los últimos siete días por ciclo. Los datos pueden retrasarse 15 minutos. El plan es no comercial con crédito visible `Data: SportStatsAPI`. Sin clave, la app sigue funcionando y el calendario nuevo queda no disponible; no hay fixtures inventados. Series sin historial suficiente se muestran sin cuotas. Los logos usan monograma hasta contar con un mapeo confirmado.
+
+Verificación: backend `mvnw.cmd verify`; frontend `npm run lint`, `npm test`, `npm run build`, `npm run e2e`. La prueba E2E de apuesta en serie real se omite si el entorno carece de encuentros apostables; las reglas financieras siempre se prueban con payloads capturados y Testcontainers.

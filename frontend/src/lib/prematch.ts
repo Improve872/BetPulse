@@ -1,7 +1,7 @@
 import type { Market } from "@/lib/markets";
 import type { Fixture, FixtureMarket } from "@/lib/sports";
 
-export type PublicSport = "football" | "nba";
+export type PublicSport = "football" | "nba" | "dota";
 
 export function fixtureMarkets(fixture: Fixture): FixtureMarket[] {
   return Array.isArray(fixture.markets) ? fixture.markets : [];
@@ -25,7 +25,7 @@ export function fixtureToMarket(
 ): Market {
   return {
     id: market.id,
-    matchId: `${sport === "nba" ? "BB" : "FB"}:${fixture.id}`,
+    matchId: `${sport === "dota" ? "DS" : sport === "nba" ? "BB" : "FB"}:${fixture.id}`,
     marketKey: market.marketKey,
     marketType: market.marketKey,
     title: market.title,
@@ -44,7 +44,7 @@ export function selectionShortLabel(
   away: string,
   draw: string,
 ) {
-  if (marketKey === "MATCH_RESULT_2WAY" || marketKey === "MATCH_RESULT_1X2") {
+  if (marketKey === "SERIES_WINNER" || marketKey === "MATCH_RESULT_2WAY" || marketKey === "MATCH_RESULT_1X2") {
     if (selectionKey === "HOME") return { label: "1", name: home };
     if (selectionKey === "DRAW") return { label: "X", name: draw };
     if (selectionKey === "AWAY") return { label: "2", name: away };

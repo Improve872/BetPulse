@@ -38,6 +38,7 @@ export function PrematchMarketsModal({
   const dateLabel = new Intl.DateTimeFormat(
     language === "es" ? "es-PE" : "en-US",
     {
+      timeZone: "America/Lima",
       weekday: "short",
       day: "2-digit",
       month: "short",
@@ -72,7 +73,7 @@ export function PrematchMarketsModal({
               {fixture.home.name} vs {fixture.away.name}
             </h2>
             <p className="mt-1 text-xs text-white/65">
-              {dateLabel} · {statusLabel}
+              {dateLabel} · {statusLabel}{sport === "dota" ? ` · ${fixture.statusDetail ?? ""}` : ""}
             </p>
           </div>
           <button
@@ -169,7 +170,7 @@ export function PrematchMarketsModal({
                         label={short.label}
                         odds={selection.odds}
                         ariaLabel={`${short.name} ${selection.odds}`}
-                        disabled={market.status !== "OPEN"}
+                        disabled={market.status !== "OPEN" || kickoff.getTime() <= Date.now()}
                         selected={
                           selected?.marketId === market.id &&
                           selected?.selectionKey === selection.key

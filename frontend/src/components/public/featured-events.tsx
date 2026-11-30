@@ -36,7 +36,7 @@ function selectionLabel(
   if (market.marketKey === "MATCH_RESULT_1X2") {
     return selection.key === "HOME" ? "1" : selection.key === "DRAW" ? "X" : "2";
   }
-  if (market.marketKey === "MATCH_RESULT_2WAY") {
+  if (market.marketKey === "SERIES_WINNER" || market.marketKey === "MATCH_RESULT_2WAY") {
     return selection.key === "HOME"
       ? shortTeam(event.homeName)
       : shortTeam(event.awayName);

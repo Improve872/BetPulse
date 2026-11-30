@@ -116,3 +116,7 @@ function unavailableFixtures(sport: string): FixturesResponse {
     leagues: [],
   };
 }
+
+export async function getDotaFixtures(): Promise<FixturesResponse> {
+  return fetchFixtures("/api/sports/dota/fixtures", "DOTA_SERIES");
+}

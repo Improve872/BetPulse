@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { BetTarget } from "@/components/bet-slip";
 import { SearchIcon } from "@/components/icons";
 import { LoginModal, type LoginMode } from "@/components/login-modal";
@@ -44,6 +44,11 @@ export function SportsBoard({
 }) {
   const { t, language } = useLanguage();
   const router = useRouter();
+  useEffect(() => {
+    if (sport !== "dota") return;
+    const timer = setInterval(() => router.refresh(), 60000);
+    return () => clearInterval(timer);
+  }, [sport, router]);
   const [leagueId, setLeagueId] = useState("all");
   const [query, setQuery] = useState("");
   const [loginOpen, setLoginOpen] = useState(false);
@@ -198,9 +203,9 @@ export function SportsBoard({
   };
 
   const title =
-    sport === "nba" ? t("sports.titleBasketball") : t("sports.title");
+    sport === "dota" ? "Dota 2" : sport === "nba" ? t("sports.titleBasketball") : t("sports.title");
   const subtitle =
-    sport === "nba" ? t("sports.subtitleBasketball") : t("sports.subtitle");
+    sport === "dota" ? (language === "es" ? "Series competitivas · Ganador de la serie" : "Competitive series · Series winner") : sport === "nba" ? t("sports.subtitleBasketball") : t("sports.subtitle");
   const updatedLabel =
     data.status === "DOWN"
       ? t("sports.down")
@@ -221,7 +226,7 @@ export function SportsBoard({
     // Denver): si ese equipo juega en el rango, se destaca para que la imagen
     // y los escudos concuerden. Si no, se usa el próximo encuentro.
     const photoTeams =
-      sport === "nba" ? /nuggets|denver/i : /nottingham|chelsea/i;
+      sport === "dota" ? /$a/ : sport === "nba" ? /nuggets|denver/i : /nottingham|chelsea/i;
     const preferred = pool.find(
       (fixture) =>
         photoTeams.test(fixture.home.name) ||
@@ -238,7 +243,7 @@ export function SportsBoard({
       <SiteHeader
         game="dota2"
         activeView="all"
-        activeSport={sport}
+        activeSport={sport === "dota" ? "esports" : sport}
         showSportsNav
         onGameChange={() => undefined}
         onNavigate={() => router.push("/")}
@@ -246,6 +251,7 @@ export function SportsBoard({
         onRegister={() => openLogin("register")}
       />
 
+      {sport === "dota" && <nav aria-label="Dota 2" className="mx-auto flex max-w-[1440px] gap-5 px-7 pt-4 text-sm"><span className="font-bold text-accent-strong">{language === "es" ? "Próximos" : "Upcoming"}</span><Link href="/?view=live#esports">{language === "es" ? "En vivo" : "Live"}</Link></nav>}
       <main className="mx-auto max-w-[1440px] px-4 pb-28 pt-6 sm:px-7 xl:pb-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -417,6 +423,7 @@ export function SportsBoard({
         </div>
       </main>
 
+      {sport === "dota" && <p className="mx-auto max-w-[1440px] px-7 pb-6 text-xs text-muted"><a href="https://sportstatsapi.com" target="_blank" rel="noreferrer">Data: SportStatsAPI</a> · {language === "es" ? "Datos con hasta 15 minutos de retraso. Horarios sujetos a cambios." : "Data may be delayed by 15 minutes. Schedule subject to change."}{data.status === "STALE" ? (language === "es" ? " Calendario sin actualizar; apuestas no disponibles." : " Schedule stale; betting unavailable.") : ""}</p>}
       <SiteFooter />
 
       <MobileBetBar target={betTarget} onOpen={() => setBetPanelOpen(true)} />

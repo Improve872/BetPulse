@@ -25,8 +25,8 @@ export function SportHero({
         ? t("home.filter.tomorrow")
         : timing.weekday;
   const image =
-    sport === "nba" ? "/hero/basketball-wide.jpg" : "/hero/football-wide.jpg";
-  const sportLabel = sport === "nba" ? t("nav.nba") : t("nav.football");
+    sport === "dota" ? "/hero/esports-wide.jpg" : sport === "nba" ? "/hero/basketball-wide.jpg" : "/hero/football-wide.jpg";
+  const sportLabel = sport === "dota" ? "Dota 2" : sport === "nba" ? t("nav.nba") : t("nav.football");
 
   return (
     <div className="mt-4">
@@ -94,7 +94,7 @@ export function SportHero({
                 VS
               </p>
               <p className="mt-1.5 whitespace-nowrap text-[11px] font-medium text-white/80 sm:text-xs">
-                {dayLabel} · {timing.time}
+                {dayLabel} · {timing.time}{sport === "dota" ? ` · ${fixture.statusDetail ?? ""}` : ""}
               </p>
             </div>
 
