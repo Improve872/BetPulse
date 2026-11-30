@@ -10,6 +10,15 @@
 
 Cerrados: M0 (capturas GSI reales), M1 (identidad y wallet), M2a (catálogo OpenDota + SSE), M2b (partida propia GSI), M3a y M3b (cuatro mercados en vivo con cuotas), M4 (apuestas simples con holds), M5 (liquidación, payout/void, admin y auditoría), M6a (arena visual y sistema de diseño), M6b (streaming oficial y cierre de producto), M6c (copy de producto y saldo administrativo), M6d (cuenta, rail en vivo y checkout simulado), M8b (fútbol pre-partida apostable), M8c (NBA pre-partida apostable). Detalle en `docs/milestones/`.
 
+## Pulido administrativo vigente
+
+- `/admin`: resumen operativo, exposición por deporte y estado de fuentes con presupuesto SportStats guardado; no consume API externa.
+- Navegación común responsive: Resumen, Apuestas, Mercados, Usuarios, Incidencias, Auditoría y Transmisiones. Mercados de todos los deportes; filtros y paginación SQL de 25 filas en las listas principales.
+- Ficha de usuario con apuestas, ledger y auditoría; ajustes de saldo con motivo, revisión y confirmación. Reintentos mantienen Idempotency-Key. Incidencias enlaza casos pendientes para investigar/anular sin inventar ganadores.
+- Diálogos internos sustituyen prompt/confirm nativos; motivo de transmisiones también se audita. Suspensión manual persistente; Dota en vivo espera nuevo snapshot confiable al levantar el bloqueo. Migración V16.
+- Verificación: backend 156/156 y frontend 18/18; lint/build verdes. QA visual en 1440 y 390; E2E de administración incluye respuesta perdida sin duplicar saldo. Publicación y CI remoto siguen pendientes de autorización; no se ha enviado código.
+- Pendientes de alcance: roles/bloqueo de cuentas, traducción completa de la nueva consola y regenerar kit binario. No se anuncian como implementados.
+
 ## M3c vigente
 
 - API real autenticada devuelve próximos encuentros y finales. Caché y presupuesto persistentes en PostgreSQL; migraciones V14–V15.
@@ -22,7 +31,7 @@ Cerrados: M0 (capturas GSI reales), M1 (identidad y wallet), M2a (catálogo Open
 ## Estado del sistema
 
 - Backend Spring Boot 3.5.16 / Java 21 en `8081`; compila y arranca con PostgreSQL real.
-- Frontend Next.js 15.5.28 + React 19.1 + Tailwind 4; lint y build verdes. Rutas `/`, `/account`, `/wallet`, `/bets`, `/sports`, `/nba`, `/admin`, `/admin/markets`, `/admin/streams`, `/admin/users` y `/match/[id]`.
+- Frontend Next.js 15.5.28 + React 19.1 + Tailwind 4; lint y build verdes. Rutas `/admin/bets`, `/admin/audit`, `/admin/incidents`, `/admin/users/[id]`, `/dota-2`, `/`, `/account`, `/wallet`, `/bets`, `/sports`, `/nba`, `/admin`, `/admin/markets`, `/admin/streams`, `/admin/users` y `/match/[id]`.
 - Lobby con datos reales por SSE: portada de tres destacados, filas por competición de 78 px, buscador, rangos de fecha, boleto de 300 px y modales de mercados.
 - M6a: el detalle de partido y `/match/[id]` conservan el tema arena nocturna con escudos reales y cuotas tipo price tile; el lobby evolucionó al tema claro (UX 2026-11-25).
 - Escudos: `LobbyTeam.teamId` desde OpenDota y proxy cacheado `GET /api/catalog/teams/{id}/logo`; fallback a monograma si el equipo o el CDN fallan.

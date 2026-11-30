@@ -1,5 +1,2 @@
-import { AdminBetsPage } from "@/components/admin-bets-page";
-
-export default function AdminRoute() {
-  return <AdminBetsPage />;
-}
+import { AdminConsole } from "@/components/admin-console";
+export default function Page() {return <AdminConsole mode="summary"/>;}
