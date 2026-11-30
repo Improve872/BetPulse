@@ -938,3 +938,16 @@ experiencia deportiva con identidad, sin inventar eventos ni promociones.
 - `/bets` no puede mostrar los dos equipos de cada apuesta porque el contrato de
   apuestas solo devuelve `matchId`, mercado y selección. Se muestra el mercado y
   la selección; añadir nombres requeriría cambiar el backend.
+
+
+## ADR-047 — Dota competitivo prepartida con SportStatsAPI (M3c)
+
+**Estado:** aceptada para implementación (2026-11-29).
+
+**Contexto:** comprobadas respuestas HTTP 200 del plan Free con series futuras y resultados reales. Presupuesto cero, 100 peticiones/día, 5/min y hasta 15 minutos de retraso. Uso académico local sin usuarios reales; se respeta atribución visible y condiciones del plan gratuito.
+
+**Decisión:** fuente `SPORTSTATS`, deporte técnico `DOTA_SERIES` y prefijo `DS:` para distinguir series competitivas de mapas DOTA/OpenDota/GSI. Mercado `SERIES_WINNER`, selecciones HOME/AWAY en BO1/3/5. Persistir payloads, fixtures, presupuesto de peticiones y resultados. Refresco horario: calendario y hasta dos páginas de resultados de los últimos siete días; máximo local 80 requests/día y 5/min, sin pagos ni reintentos inmediatos. Caché compartida entre usuarios y reinicios. Resultados archivados permiten reconstruir Elo cronológico de series (K=32, prior 1500); requiere al menos un resultado por equipo, sin transformar probabilidad por BO. Margen global y redondeos existentes. La UI explicita datos atrasados con atribución.
+
+Cerrar por hora conservadora (mínimo horario observado) o estado distinto de NS; no reabrir CLOSED ni reanudar apuestas si el feed está atrasado más de dos horas. Cambios de equipos, BO u horario después de publicar anulan el mercado; WO/cancelación/aplazamiento anulan. Final exige marcador válido acorde al BO y ganador consistente. Sin resultado a las 48 h: void. `sport_results` alimenta `market_results`; settlement no conoce el proveedor. Identidades son códigos del proveedor, sin asociar escudos por nombre: monogramas hasta un mapeo confirmado.
+
+**Consecuencias:** no se depende de Steam ni de una suscripción. No hay apuestas de series en vivo, BO2, cuotas externas, parlays ni cashout. La cobertura y latencia son las del plan gratuito; encuentros sin historial suficiente se muestran sin cuotas. La clave solo vive en configuración local, nunca en Git ni en el navegador.

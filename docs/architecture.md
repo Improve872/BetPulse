@@ -288,3 +288,12 @@ Mitigaciones: modo espectador, híbrido, caché/backoff, tests de concurrencia, 
 ## Decisiones relacionadas
 
 Ver `docs/decisions.md` (ADR-001 a ADR-025).
+
+
+## M3c — Series Dota prepartida
+
+`DotaSeriesService` consulta SportStatsAPI desde backend y persiste payloads en `dota_series`. `sportstats_requests` y `sportstats_state` conservan el presupuesto y el refresco entre reinicios. Tick local cada minuto para cierres; red una vez por hora: calendario y hasta dos páginas de 100 resultados de los últimos siete días. Tope conservador de 80 peticiones en 24 h y 5/min, compartido entre procesos por bloqueo SQL. Los reads públicos no consumen proveedor.
+
+`GET /api/sports/dota/fixtures` normaliza al contrato de fixtures existente. `DotaSeriesModel` reconstruye Elo desde finales archivados; `PrematchMarketPublisher` publica con fuente SPORTSTATS e historial ELO_SERIES_V1. `DOTA_SERIES` y `DS:` aíslan los mapas en vivo. El poller OpenDota solo encola mercados DOTA. Resultados finales entran en `sport_results`, sin cambios en el núcleo de settlement.
+
+Frontend `/dota-2`: cuerpo claro, banner esports local, torneos, buscador, fechas, boleto compartido, monogramas sin mapeos especulativos. Portada incluye próximos y destacado de reserva. Navegación En vivo vuelve al catálogo existente. Atribución visible del proveedor; no hay pagos ni consultas del navegador al proveedor. Migraciones V14–V15.

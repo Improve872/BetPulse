@@ -280,3 +280,8 @@ Reglas:
 - [ ] Escaneo de dependencias en CI (paso de `npm audit` añadido; Dependabot configurado).
 - [ ] Pruebas XSS y DAST.
 - [x] Documentación de entorno local y juego responsable.
+
+
+## M3c — Credencial y presupuesto externo
+
+SPORTSTATS_API_KEY solo backend: variable de entorno o `backend/.env.local.properties` ignorado por Git y Docker. Nunca se expone en respuestas, logs o frontend. Acceso exclusivamente gratuito sin compras automáticas. Presupuesto persistente 80/24 h, 5/min; sin reintento inmediato. Apuestas de series exigen horario futuro, estado NS y feed actualizado; el retraso externo nunca extiende el cierre. Cambios y resultados inconsistentes se cierran o anulan conservadoramente. Test de aislamiento evita consultas de IDs DS a OpenDota.

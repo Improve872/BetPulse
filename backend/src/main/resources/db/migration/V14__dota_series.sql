@@ -1,0 +1,10 @@
+ALTER TABLE markets DROP CONSTRAINT markets_sport_check;
+ALTER TABLE markets ADD CONSTRAINT markets_sport_check CHECK (sport IN ('DOTA','SOCCER','BASKETBALL','DOTA_SERIES'));
+ALTER TABLE markets DROP CONSTRAINT markets_source_check;
+ALTER TABLE markets ADD CONSTRAINT markets_source_check CHECK (source IN ('OPENDOTA','GSI','ESPN','SPORTSTATS'));
+CREATE TABLE dota_series (code varchar(40) PRIMARY KEY, payload jsonb NOT NULL, first_kickoff timestamptz NOT NULL, updated_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE sportstats_requests (id bigserial PRIMARY KEY, requested_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX sportstats_requests_at ON sportstats_requests(requested_at);
+CREATE TABLE sportstats_state (id integer PRIMARY KEY CHECK(id=1), attempted_at timestamptz, success_at timestamptz);
+INSERT INTO sportstats_state(id) VALUES(1);
+UPDATE app_metadata SET meta_value='14', updated_at=now() WHERE meta_key='schema_version';

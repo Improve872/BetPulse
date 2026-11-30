@@ -69,6 +69,7 @@ public class MarketOutcomeResolver {
 		if ("VOID".equals(resultStatus)) {
 			return Resolution.voidedResolution();
 		}
+		if ("SERIES_WINNER".equals(marketKey)) return matchResult2Way(homeScore, awayScore);
 		FootballMarketKind footballKind = parse(FootballMarketKind.class, marketKey);
 		if (footballKind != null) {
 			return switch (footballKind) {
